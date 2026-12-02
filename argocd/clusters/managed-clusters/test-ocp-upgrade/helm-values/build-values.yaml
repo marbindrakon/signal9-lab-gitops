@@ -9,6 +9,10 @@ cluster:
   clusterImageSet: img4.22.12-x86-64-appsub
   controlPlaneCount: 3
   workerCount: 3
+  # Second compute pool; its MachineConfigPool is live/base-configs/machine-config-pool-canary.yaml
+  extraMachinePools:
+    - name: canary
+      replicas: 2
   apiVIP: "172.18.104.121"
   ingressVIP: "172.18.104.105"
   pullSecretVault: "ocp-pull-secret"

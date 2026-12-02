@@ -1,0 +1,43 @@
+# Custom MachineConfigPool for the nodes of the Hive MachinePool "canary"
+# (extraMachinePools in helm-values/build-values.yaml). Those nodes carry both
+# node-role.kubernetes.io/worker and node-role.kubernetes.io/canary; the MCO
+# puts a node that matches a custom pool into that pool instead of worker.
+# The pool renders every worker MachineConfig plus the role=canary ones below,
+# and can be paused or rolled independently of the worker pool.
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfigPool
+metadata:
+  name: canary
+  labels:
+    pools.operator.machineconfiguration.openshift.io/canary: ""
+spec:
+  machineConfigSelector:
+    matchExpressions:
+      - key: machineconfiguration.openshift.io/role
+        operator: In
+        values:
+          - worker
+          - canary
+  nodeSelector:
+    matchLabels:
+      node-role.kubernetes.io/canary: ""
+---
+# Pool-specific config so the canary pool's rendered config differs from
+# worker's: writes /etc/machine-config-pool on canary nodes only.
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  name: 99-canary-pool-marker
+  labels:
+    machineconfiguration.openshift.io/role: canary
+spec:
+  config:
+    ignition:
+      version: 3.2.0
+    storage:
+      files:
+        - path: /etc/machine-config-pool
+          mode: 420
+          overwrite: true
+          contents:
+            source: data:,canary%0A
