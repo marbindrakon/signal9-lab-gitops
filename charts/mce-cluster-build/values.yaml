@@ -12,6 +12,14 @@ cluster:
   controlPlaneCount: 3
   workerCount: 3
   infraCount: 0
+  # Extra Hive MachinePools (OpenStack/AWS). Nodes get node-role.kubernetes.io/<name>;
+  # pair each with a MachineConfigPool <name> in the cluster's live/base-configs.
+  # - name: canary
+  #   replicas: 2
+  #   flavor: s1.xlarge   # optional, defaults to the worker flavor
+  #   labels: {}          # optional extra node labels
+  #   taints: []          # optional
+  extraMachinePools: []
   apiVIP: ""
   ingressVIP: ""
   pullSecretVault: ""

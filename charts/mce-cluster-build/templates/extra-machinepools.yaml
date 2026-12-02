@@ -1,0 +1,46 @@
+{{- /*
+Additional compute pools beyond worker/infra (OpenStack and AWS IPI only).
+Each pool's nodes get the role label node-role.kubernetes.io/<name> so a
+MachineConfigPool of the same name on the spoke can select them; that
+MachineConfigPool is spoke configuration and lives in the cluster's
+live/base-configs directory, not here.
+*/ -}}
+{{- if has .Values.provider.type (list "OpenStack" "AWS") }}
+{{- range .Values.cluster.extraMachinePools }}
+---
+apiVersion: hive.openshift.io/v1
+kind: MachinePool
+metadata:
+  name: {{ $.Values.cluster.name }}-{{ .name }}
+  namespace: {{ $.Values.cluster.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: '1'
+spec:
+  clusterDeploymentRef:
+    name: {{ $.Values.cluster.name }}
+  name: {{ .name }}
+  platform:
+{{- if eq $.Values.provider.type "AWS" }}
+    aws:
+      type: {{ .flavor | default $.Values.provider.aws.workerFlavor }}
+      rootVolume:
+        iops: 2000
+        size: 120
+        type: io1
+{{- end }}
+{{- if eq $.Values.provider.type "OpenStack" }}
+    openstack:
+      flavor: {{ .flavor | default $.Values.provider.openstack.workerFlavor }}
+{{- end }}
+  labels:
+    node-role.kubernetes.io/{{ .name }}: ''
+{{- with .labels }}
+{{ toYaml . | indent 4 }}
+{{- end }}
+{{- with .taints }}
+  taints:
+{{ toYaml . | indent 4 }}
+{{- end }}
+  replicas: {{ .replicas }}
+{{- end }}
+{{- end }}
