@@ -11,6 +11,10 @@ spec:
     name: acme-apps
   routeAdmission:
     wildcardPolicy: WildcardsAllowed
+{{- with .Values.ingress.defaultRouteSelector }}
+  routeSelector:
+{{ toYaml . | indent 4 }}
+{{- end }}
 {{- if .Values.ingress.infraNodePlacement }}
   nodePlacement:
     nodeSelector:

@@ -59,6 +59,10 @@ monitoring:
 
 ingress:
   infraNodePlacement: false
+  # Optional routeSelector for the default IngressController (route sharding),
+  # e.g. exclude routes that a dedicated internal IngressController serves:
+  #   matchExpressions: [{key: signal9-internal, operator: DoesNotExist}]
+  defaultRouteSelector: {}
 
 network:
   hostRouting: false
