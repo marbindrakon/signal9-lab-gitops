@@ -1,7 +1,7 @@
 hubClusterSets:
   hub:
     labels:
-      openshift-version: '5.0.1'
+      openshift-version: '5.0.4'
       self-managed: 'true'
 
       # OpenShift GitOps
